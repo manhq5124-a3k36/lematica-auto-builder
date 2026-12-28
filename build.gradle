@@ -1,0 +1,78 @@
+plugins {
+	id 'fabric-loom' version '1.17-SNAPSHOT'
+	id 'maven-publish'
+}
+
+version = project.mod_version
+group = project.maven_group
+
+base {
+	archivesName = project.archives_base_name
+}
+
+repositories {
+	// MaLiLib + Litematica (nhánh LTS/1.21.11 do Sakura-Ryoko duy trì)
+	maven {
+		name = 'SakuraRyoko'
+		url = 'https://masa.dy.fi/maven/sakura-ryoko'
+		content {
+			includeGroupAndSubgroups('fi.dy.masa')
+		}
+	}
+}
+
+// Nếu có jar trong libs/ (vd. litematica-fabric-1.21.11-x.y.z.jar, malilib-fabric-1.21.11-x.y.z.jar)
+// thì dùng chúng thay cho Maven. Đây là cách ổn định nhất nếu Maven bị chặn/đổi địa chỉ.
+def libJars = { String prefix ->
+	fileTree(dir: 'libs', include: "${prefix}*.jar", exclude: '*sources*').files.toList()
+}
+
+dependencies {
+	minecraft "com.mojang:minecraft:${project.minecraft_version}"
+	// Litematica 1.21.11 dùng Mojang official mappings => mod này cũng dùng, để tên lớp khớp 100%.
+	mappings loom.officialMojangMappings()
+
+	modImplementation "net.fabricmc:fabric-loader:${project.loader_version}"
+	modImplementation "net.fabricmc.fabric-api:fabric-api:${project.fabric_version}"
+
+	def maliLocal = libJars('malilib')
+	def litLocal = libJars('litematica')
+
+	if (maliLocal) {
+		modImplementation files(maliLocal)
+	} else {
+		modImplementation "fi.dy.masa.malilib:malilib-fabric-${project.minecraft_version}:${project.malilib_version}"
+	}
+
+	if (litLocal) {
+		modImplementation files(litLocal)
+	} else {
+		modImplementation "fi.dy.masa.litematica:litematica-fabric-${project.minecraft_version}:${project.litematica_version}"
+	}
+
+}
+
+processResources {
+	inputs.property 'version', project.version
+	filesMatching('fabric.mod.json') {
+		expand 'version': project.version
+	}
+}
+
+tasks.withType(JavaCompile).configureEach {
+	it.options.encoding = 'UTF-8'
+	// Minecraft 1.20.5+ dùng Java 21
+	it.options.release = 21
+}
+
+java {
+	sourceCompatibility = JavaVersion.VERSION_21
+	targetCompatibility = JavaVersion.VERSION_21
+	withSourcesJar()
+}
+
+jar {
+	from('LICENSE') {
+		rename { "${it}_${project.base.archivesName.get()}" }
+	}
+}

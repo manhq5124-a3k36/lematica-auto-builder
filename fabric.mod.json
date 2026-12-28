@@ -1,0 +1,23 @@
+{
+	"schemaVersion": 1,
+	"id": "litematica_auto_builder",
+	"version": "${version}",
+	"name": "Litematica Advanced Auto Builder",
+	"description": "Hỗ trợ xây tự động từ schematic Litematica bằng thao tác tương tác hợp lệ, tôn trọng giới hạn của server.",
+	"authors": ["Litematica Advanced Auto Builder contributors"],
+	"license": "MIT",
+	"environment": "client",
+	"entrypoints": {
+		"client": [
+			"dev.litematica.autobuilder.core.AutoBuilderMod"
+		]
+	},
+	"depends": {
+		"fabricloader": ">=0.18.0",
+		"minecraft": "1.21.11",
+		"java": ">=21",
+		"fabric-api": "*",
+		"malilib": ">=0.27.21- <0.28.0-",
+		"litematica": ">=0.26.0- <0.27.0-"
+	}
+}
